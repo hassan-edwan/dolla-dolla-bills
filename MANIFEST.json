@@ -1,6 +1,6 @@
 {
- "saved_at": "2026-11-28T19:21:15Z",
- "code_commit": "30d40e1",
+ "saved_at": "2026-11-28T20:01:56Z",
+ "code_commit": "8ca7117",
  "files": [
   {
    "path": "rl/alloc/es_fold2019_seed0.npy",
@@ -223,6 +223,46 @@
    "bytes": 3806
   },
   {
+   "path": "rl/alloc/pool_fold2019_seed0.npy",
+   "bytes": 432
+  },
+  {
+   "path": "rl/alloc/pool_fold2019_seed1.npy",
+   "bytes": 432
+  },
+  {
+   "path": "rl/alloc/pool_fold2019_seed2.npy",
+   "bytes": 432
+  },
+  {
+   "path": "rl/alloc/pool_fold2020_seed0.npy",
+   "bytes": 432
+  },
+  {
+   "path": "rl/alloc/pool_fold2020_seed1.npy",
+   "bytes": 432
+  },
+  {
+   "path": "rl/alloc/pool_fold2020_seed2.npy",
+   "bytes": 432
+  },
+  {
+   "path": "rl/alloc/pool_fold2021_seed0.npy",
+   "bytes": 432
+  },
+  {
+   "path": "rl/alloc/pool_fold2021_seed1.npy",
+   "bytes": 432
+  },
+  {
+   "path": "rl/alloc/pool_fold2021_seed2.npy",
+   "bytes": 432
+  },
+  {
+   "path": "rl/alloc/pool_folds.json",
+   "bytes": 1113
+  },
+  {
    "path": "rl/alloc/validation.json",
    "bytes": 3506
   },
@@ -289,6 +329,50 @@
   {
    "path": "rl/pit_audit.json",
    "bytes": 917
+  },
+  {
+   "path": "rl/pool/AVAIL.npy",
+   "bytes": 213080
+  },
+  {
+   "path": "rl/pool/CHURN.npy",
+   "bytes": 426032
+  },
+  {
+   "path": "rl/pool/COST.npy",
+   "bytes": 426032
+  },
+  {
+   "path": "rl/pool/INC.npy",
+   "bytes": 426032
+  },
+  {
+   "path": "rl/pool/MISS.npy",
+   "bytes": 1918748
+  },
+  {
+   "path": "rl/pool/MKT.npy",
+   "bytes": 48748
+  },
+  {
+   "path": "rl/pool/MKT_MISS.npy",
+   "bytes": 48748
+  },
+  {
+   "path": "rl/pool/R.npy",
+   "bytes": 426032
+  },
+  {
+   "path": "rl/pool/TOK.npy",
+   "bytes": 1918748
+  },
+  {
+   "path": "rl/pool/dates.npy",
+   "bytes": 7608
+  },
+  {
+   "path": "rl/pool/meta.json",
+   "bytes": 1068
   },
   {
    "path": "rl/prices_close.parquet",
@@ -1124,7 +1208,7 @@
   }
  ],
  "skipped_too_large": [],
- "total_bytes": 454330087,
+ "total_bytes": 460195964,
  "readiness": {
   "ready": true,
   "blockers": 0
