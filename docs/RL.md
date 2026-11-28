@@ -248,3 +248,32 @@ The LLM reviewer is not measured yet. Serve the PLAN.md §6 local model, set
 1. More training data for the shared scorer: train it on every industry with listed stocks, not just the 9 tracked ones.
 2. Improve the stock-picking layer.
 3. Tax-aware holding inside each sleeve: refresh less often and wait for long-term rates.
+
+## Allocator training, second round: more data from industry ETFs (`python -m ddb.rl.pool`)
+
+**Setup**
+- **Data:** 55 sector and industry ETFs, weekly from 2010: 45,320 ETF-weeks, 16× the tracked sleeves.
+- **Features:** the same as the sleeves' (returns, volatility, trend, market conditions), standardized with earlier weeks only.
+- **Costs:** set to the sleeves' measured round-trip cost (0.18%) and name turnover (1.3% a week).
+- **Training:** each episode draws 9 random ETFs into the 9 industry slots.
+- **Model:** the bounded tilt policy, trained with ES on ETFs through year Y−1 (3 seeds, averaged).
+- **Scoring:** on ETF draws in year Y and on the real sleeves in year Y (full backtester).
+
+| Fold | ETFs: trained | ETFs: untrained (same band) | Trained beats untrained | Sleeves: trained | Sleeves: equal weight |
+|---|---|---|---|---|---|
+| 2019 | 17.1% | 18.8% | 16% of draws | 9.3% | 10.4% |
+| 2020 | 31.4% | 28.1% | 86% of draws | 14.3% | 16.0% |
+| 2021 | 8.9% | 10.3% | 24% of draws | 13.4% | 14.2% |
+| Mean | 19.1% | 19.0% | 42% of draws | 12.3% | 13.5% |
+
+All figures are log growth after costs and taxes.
+
+**What it learned:** the same rule in every fold and seed. It favours industries with 26-week momentum (+0.1 to +1.2) and a positive trend (+0.1 to +1.0), and leans against the last 4 weeks (short-term reversal). This is the published industry-momentum effect.
+
+**Out of sample, it doesn't pay after costs and taxes:**
+- it helped in 2020 and hurt in 2019 and 2021;
+- it trails equal weight on the sleeves every year.
+
+It was not taken to validation.
+
+**Conclusion:** with 16× more data the learner finds a real, stable pattern. That pattern is too weak and too regime-dependent to beat equal weight once costs and taxes are paid. Equal weight remains the allocator.
