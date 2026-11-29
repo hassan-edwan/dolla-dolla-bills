@@ -37,3 +37,11 @@ readiness:
   max_pit_violations: 0               # rows public before they could have been
   required: [panel, validation, daily, regime, portfolio, rl_dataset]
   optional: [inst_holdings, intraday, spreads, news]
+
+# Tax-aware holding inside the industry sleeves (ddb.rl.taxaware). Chosen on 2016-2021 by
+# after-tax liquidation value, confirmed once on validation (2022-23: 8.4% -> 9.9% / yr).
+tax_aware:
+  drift: 0.5          # keep a held name's weight while within 50% of its target
+  buffer: 50          # keep a winner that left the top 5 while its composite is in its industry's top half
+  lt_wait: 90         # keep a winner whose oldest lot turns long-term within 90 days ...
+  floor: 30           # ... unless its composite falls below the 30th percentile

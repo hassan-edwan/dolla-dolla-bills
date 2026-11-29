@@ -277,3 +277,33 @@ All figures are log growth after costs and taxes.
 It was not taken to validation.
 
 **Conclusion:** with 16× more data the learner finds a real, stable pattern. That pattern is too weak and too regime-dependent to beat equal weight once costs and taxes are paid. Equal weight remains the allocator.
+
+## Tax-aware holding inside the sleeves (`python -m ddb.rl.taxaware`)
+
+This keeps equal weight across the sleeves and changes how each sleeve's names are traded. It runs in the full backtester, which keeps FIFO lots, a 32% short-term and 15% long-term rate, and wash-sale rules.
+
+**Plain behaviour:**
+- every name is traded back to its exact weight every week;
+- names that leave the top 5 are sold at each month-end, almost always at short-term rates.
+
+**Rules** (`configs/rl.yaml` → `tax_aware`):
+- **Drift band:** don't trade a held name while it is within 50% of its target weight.
+- **Keep winners:** a winner that leaves the top 5 is held while its composite stays in its industry's top half.
+- **Sell losers:** losers are still sold when they leave, which realizes the loss.
+- **Wait for long-term:** a winner within 90 days of long-term status is kept unless it falls below the 30th percentile.
+
+**Scoring:** after-tax liquidation value, so deferring a tax isn't counted as free.
+
+| | Training 2016–21: return per year | Trades | Taxes paid | Gains taxed long-term | Validation 2022–23: return per year | Max drawdown |
+|---|---|---|---|---|---|---|
+| Plain sleeves | 10.9% | 3,546 | 31% | 4% | 8.4% | −20.5% |
+| Tax-aware | 13.3% | 1,487 | 20% | 36% | **9.9%** | **−18.7%** |
+
+**Grid on the training period** (12 combinations plus 2 more points):
+- Keeping winners does most of the work: +0.7 points a year at top 30%, +2.2 at top 50%.
+- The drift band helps only together with that rule.
+- Waiting for long-term adds about +0.2 points a year.
+- Keeping winners down to the top 70% scored a little higher (13.7%), but I chose the more conservative top-half setting from the flat part of the curve.
+- I used one look at validation (logged in `data/db/rl/taxaware/validation_looks.log`).
+
+This is the first change that improved out-of-sample results: +1.5 points a year after tax on validation, with a smaller drawdown.

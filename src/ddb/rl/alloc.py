@@ -95,7 +95,8 @@ class Layout:
 
 
 def layout(env: FastAllocatorEnv) -> Layout:
-    meta = json.loads((DATA_DIR / "db" / "rl" / "meta.json").read_text())
+    from . import dataset as D
+    meta = json.loads((D.OUT / "meta.json").read_text())
     return Layout(env.assets, meta["features"], env.Z.shape[1])
 
 
