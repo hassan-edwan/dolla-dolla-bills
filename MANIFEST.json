@@ -1,6 +1,6 @@
 {
- "saved_at": "2026-11-29T03:04:23Z",
- "code_commit": "719064e",
+ "saved_at": "2026-11-29T04:33:32Z",
+ "code_commit": "6af7024",
  "files": [
   {
    "path": "rl/alloc/es_fold2019_seed0.npy",
@@ -1084,15 +1084,15 @@
   },
   {
    "path": "portfolio/equity.parquet",
-   "bytes": 102244
+   "bytes": 101886
   },
   {
    "path": "portfolio/snapshots.json",
-   "bytes": 913659
+   "bytes": 935824
   },
   {
    "path": "portfolio/summary.json",
-   "bytes": 1036
+   "bytes": 1470
   },
   {
    "path": "portfolio/targets.parquet",
@@ -1216,7 +1216,7 @@
   }
  ],
  "skipped_too_large": [],
- "total_bytes": 460200117,
+ "total_bytes": 460222358,
  "readiness": {
   "ready": true,
   "blockers": 0
