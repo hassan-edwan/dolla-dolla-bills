@@ -33,6 +33,14 @@ portfolio:
   risk_lookback_days: 126   # correlations, betas, risk contributions
   earnings_warning_days: 5  # flag holdings reporting within this many trading days
   start: "2016-01-01"
+  # Tax-aware trading of the targets (ddb.portfolio.taxaware; rules from the sleeve study,
+  # docs/RL.md). enabled: false trades the targets exactly (the old behaviour).
+  tax_aware:
+    enabled: true
+    drift: 0.5          # keep a held target's weight while within 50% of its target
+    buffer: 50          # keep an eligible winner that left the targets while composite >= 50th pct
+    lt_wait: 90         # keep an eligible winner within 90 days of long-term treatment ...
+    floor: 30           # ... while composite >= 30th pct
 
 tracking:
   decay_window_months: 12   # rolling IC window for monthly signals

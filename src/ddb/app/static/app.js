@@ -994,7 +994,9 @@
       </div>
       <div class="grid g2" style="margin-top:14px">
         <div class="card"><h2>How the holdings move together</h2><p class="sub">Correlation of daily returns, last ${cfg.risk_lookback_days} trading days</p><div class="chart" id="p-corr" style="height:${Math.max(260, 22 * H.length + 90)}px"></div></div>
-        <div class="card"><h2>Backtest: model portfolio vs the average stock</h2><p class="sub">After costs and taxes, up to the as-of date. CAGR ${pct(S.cagr, 1)}, volatility ${pct(S.ann_vol)}, worst drawdown ${pct(S.max_drawdown)}, costs ${pct(S.costs_per_year_pct, 2)} a year, ${S.trades} trades (full-period figures).</p><div class="chart" id="p-eq"></div>
+        <div class="card"><h2>Backtest: model portfolio vs the average stock</h2><p class="sub">After costs and taxes, up to the as-of date. CAGR ${pct(S.cagr, 1)}, volatility ${pct(S.ann_vol)}, worst drawdown ${pct(S.max_drawdown)}, costs ${pct(S.costs_per_year_pct, 2)} a year, ${S.trades} trades (full-period figures).</p>
+          ${S.tax_aware && S.plain ? `<p class="sub">Tax-aware trading on: winners that drop out are kept while still eligible, losers are sold, small drifts aren't traded. After-tax value if sold at the end: ${pct(S.after_tax_liquidation_cagr, 1)} a year, vs ${pct(S.plain.after_tax_liquidation_cagr, 1)} trading the targets exactly (${S.plain.trades} trades, worst drawdown ${pct(S.plain.max_drawdown)}).${p.tax_kept && p.tax_kept.names.length ? ` Held this month for tax reasons: ${p.tax_kept.names.map(esc).join(", ")} (${pct(p.tax_kept.weight)} of the portfolio).` : ""}</p>` : ""}
+          <div class="chart" id="p-eq"></div>
           <h3 style="margin-top:8px">Drawdown vs the "model broken" line</h3><div class="chart short" id="p-dd"></div></div>
       </div>`;
     clickCompanies(view);

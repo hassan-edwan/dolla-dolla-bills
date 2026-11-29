@@ -155,10 +155,37 @@ def build(db_path=DB_PATH) -> dict:
     con.close()
     costs = CostModel.from_config(sim_cfg["costs"])
     costs.measured = load_measured(key="cik")         # columns str(cik), ETFs by symbol
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        res = Backtester(data, Targets(targets), costs, settings, ledger) \
-            .run(start=min(targets) if targets else None)
+    from .taxaware import TaxAwareTargets, eligible_by_month, liquidation_tax
+    ta = cfg.get("tax_aware") or {}
+    acc = sim_cfg["account"]
+    lt_rate = acc.get("long_term_tax_rate", 0.15)
+    industry = {str(r["cik"]): r.get("industry") for c in cand.values() for r in c["rows"]}
+
+    def backtest(strategy):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r = Backtester(data, strategy, costs, settings, ledger).run(start=min(targets) if targets else None)
+        lp = getattr(strategy, "last_pf", None)
+        liq = liquidation_tax(lp.lots, data.close.loc[:r.equity.index[-1]].iloc[-1], r.equity.index[-1],
+                              st_rate, lt_rate) if lp is not None else 0.0
+        return r, liq
+
+    plain = TaxAwareTargets(targets, {}, industry, {}, cfg["max_weight"], cfg["max_industry"])   # no rules = exact targets
+    res_plain, liq_plain = backtest(plain)
+    if ta.get("enabled"):
+        strat = TaxAwareTargets(targets, eligible_by_month(cand, cal), industry,
+                                {k: ta[k] for k in ("drift", "buffer", "lt_wait", "floor") if k in ta},
+                                cfg["max_weight"], cfg["max_industry"])
+        res, liq_tax = backtest(strat)
+        tick = {str(h["cik"]): h["ticker"] for sn in snaps.values() for h in sn.get("holdings", [])}
+        by_period = {pd.Timestamp(mm).to_period("M"): mm for mm in snaps}
+        for d, info in strat.log.items():
+            m = by_period.get(d.to_period("M"))
+            if m:
+                snaps[m]["tax_kept"] = {"names": [tick.get(k, k) for k in info["kept_names"]],
+                                        "weight": round(info["kept_weight"], 4)}
+    else:
+        res, liq_tax = res_plain, liq_plain
     eqs = res.equity
     dd = drawdown(eqs)
     # "model broken" line at each date: from history that ENDS 18 months earlier (so the current
@@ -199,6 +226,15 @@ def build(db_path=DB_PATH) -> dict:
                  "costs_paid": costs, "costs_per_year_pct": costs / float(eqs.mean()) / years,
                  "taxes_paid": float(res.taxes_paid.sum()), "trades": int(len(trades)),
                  "wash_disallowed": float(res.wash_disallowed_total), "config": cfg,
+                 "tax_aware": bool(ta.get("enabled")),
+                 "deferred_tax": liq_tax,
+                 "after_tax_liquidation_cagr": ((float(eqs.iloc[-1]) - liq_tax) / float(eqs.iloc[0])) ** (1 / years) - 1,
+                 "plain": {"cagr": summary(res_plain.equity).get("cagr"),
+                           "max_drawdown": summary(res_plain.equity).get("max_drawdown"),
+                           "taxes_paid": float(res_plain.taxes_paid.sum()), "trades": int(len(res_plain.trades)),
+                           "deferred_tax": liq_plain,
+                           "after_tax_liquidation_cagr": ((float(res_plain.equity.iloc[-1]) - liq_plain)
+                                                          / float(res_plain.equity.iloc[0])) ** (1 / years) - 1},
                  "benchmark": "equal-weight liquid stocks (median daily return)"})
     (OUT / "summary.json").write_text(json.dumps(B.clean(summ), default=str, indent=1))
     return {"months": len(snaps), "trades": len(trades), "final_equity": float(eqs.iloc[-1]), "seconds": round(time.time() - t0)}

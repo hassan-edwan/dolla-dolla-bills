@@ -39,6 +39,22 @@ holding is in, over months whose results were public before that month-end. Afte
 costs subtracts the backtest's realized monthly cost so far. After tax applies the
 short-term rate (`sim.yaml`), since positions rarely last a year.
 
+**Tax-aware trading** (`ddb.portfolio.taxaware`, `configs/risk.yaml` → `portfolio.tax_aware`, on by default). Each month-end the targets are traded with the rules from the sleeve study (docs/RL.md):
+- **Drift band:** a held name that is still a target isn't traded while it is within 50% of its target weight.
+- **Keep winners:** a winner that dropped out of the targets is kept while it is still eligible (tradable, rated buy candidate or hold, no red flag) and in the top half by composite.
+- **Wait for long-term:** a winner within 90 days of long-term treatment is kept while it stays at the 30th percentile or above.
+- **Always sold:** losers (realizing the loss), and anything that fails a screen, gets a red flag or turns weak or avoid.
+- **Risk limits:** a kept name is trimmed to the per-name cap, and an industry over its cap shrinks new buys first.
+
+The summary reports the old behaviour (trading the targets exactly) alongside, under `plain`:
+
+| 2016–2026, after costs and taxes | Return per year | After-tax liquidation value | Max drawdown | Trades |
+|---|---|---|---|---|
+| Trading the targets exactly | 8.1% | 8.1% | −32.1% | 2,603 |
+| Tax-aware | 11.0% | 10.7% | −30.4% | 1,709 |
+
+These are full-history figures for the dashboard. The rules were chosen on the RL sleeves (2016–21) and confirmed there on validation (2022–23). They were not tuned on this portfolio.
+
 **"Model broken" line:** the 99th-percentile worst drawdown in 18-month windows of
 the backtest. At each date it is computed from history that ended 18 months
 earlier, so a current drawdown can't move its own threshold. A drawdown beyond it
