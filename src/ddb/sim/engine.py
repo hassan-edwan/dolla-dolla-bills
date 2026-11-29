@@ -109,6 +109,8 @@ class Portfolio:
     equity: float
     shares: dict
     weights: dict
+    lots: dict = field(default_factory=dict)        # symbol -> [Lot] (read only: basis, acquired date)
+    realized: list = field(default_factory=list)    # realized gains so far (read only)
 
 
 class Strategy(Protocol):
@@ -305,7 +307,7 @@ class Backtester:
 
             if i == i1:
                 break
-            pf = Portfolio(d, acct.cash, eq, pos, weights_log[d])
+            pf = Portfolio(d, acct.cash, eq, pos, weights_log[d], acct.lots, acct.realized)
             target = yield MarketView(self.data, i), pf
             if target is not None:
                 orders = self._orders_from_target(target, pos, eq, d)
