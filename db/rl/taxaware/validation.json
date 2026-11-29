@@ -1,0 +1,32 @@
+[
+ {
+  "name":"plain",
+  "drift":0.0,
+  "buffer":"none",
+  "lt_wait":0,
+  "floor":0,
+  "liq_cagr":0.0842903324,
+  "cagr":0.1130871675,
+  "max_dd":-0.2051354096,
+  "taxes_paid":0.0308250541,
+  "deferred_tax":0.0580706301,
+  "trades":912,
+  "avg_kept":0.0,
+  "lt_share_of_gains":0.0381647467
+ },
+ {
+  "name":"tax_aware",
+  "drift":0.5,
+  "buffer":50,
+  "lt_wait":90,
+  "floor":30,
+  "liq_cagr":0.0992642849,
+  "cagr":0.1381018238,
+  "max_dd":-0.1865273476,
+  "taxes_paid":0.0110784863,
+  "deferred_tax":0.0796435165,
+  "trades":439,
+  "avg_kept":26.1443298969,
+  "lt_share_of_gains":0.2722746654
+ }
+]

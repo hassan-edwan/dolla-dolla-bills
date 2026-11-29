@@ -1,6 +1,6 @@
 {
- "saved_at": "2026-11-28T20:01:56Z",
- "code_commit": "8ca7117",
+ "saved_at": "2026-11-29T03:04:23Z",
+ "code_commit": "719064e",
  "files": [
   {
    "path": "rl/alloc/es_fold2019_seed0.npy",
@@ -1023,6 +1023,14 @@
    "bytes": 15409
   },
   {
+   "path": "rl/taxaware/train_grid.json",
+   "bytes": 3555
+  },
+  {
+   "path": "rl/taxaware/validation.json",
+   "bytes": 598
+  },
+  {
    "path": "signals/composite_ic.parquet",
    "bytes": 5972
   },
@@ -1208,7 +1216,7 @@
   }
  ],
  "skipped_too_large": [],
- "total_bytes": 460195964,
+ "total_bytes": 460200117,
  "readiness": {
   "ready": true,
   "blockers": 0
